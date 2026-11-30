@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vcd-delivery.pages.dev/sitemap.xml
