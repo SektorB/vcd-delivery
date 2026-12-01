@@ -141,7 +141,7 @@ function init() {
   const lenDim = dimLine(new THREE.Vector3(-L / 2, 0, W / 2 + 0.45), new THREE.Vector3(L / 2, 0, W / 2 + 0.45), new THREE.Vector3(0, 0, 0.12));
   const lenLbl = label('4,2 м'); lenLbl.position.set(0, 0.28, W / 2 + 0.45); lenDim.add(lenLbl); body.add(lenDim);
   const hDim = dimLine(new THREE.Vector3(L / 2 + 0.4, 0, W / 2), new THREE.Vector3(L / 2 + 0.4, H, W / 2), new THREE.Vector3(0.12, 0, 0));
-  const hLbl = label('1,9 м'); hLbl.position.set(L / 2 + 0.95, H / 2, W / 2); hDim.add(hLbl); body.add(hDim);
+  const hLbl = label('1,9 м'); hLbl.position.set(L / 2 + 0.4, H + 0.32, W / 2); hDim.add(hLbl); body.add(hDim);
 
   // вантаж
   const add = (g, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
@@ -190,7 +190,7 @@ function init() {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    R = Math.min(20, Math.max(8.2, 3.7 / (tanH * camera.aspect)));
+    R = Math.min(20, Math.max(8.2, 3.9 / (tanH * camera.aspect)));
     camera.updateProjectionMatrix(); needRender = true;
   }
   new ResizeObserver(resize).observe(canvas); resize();
