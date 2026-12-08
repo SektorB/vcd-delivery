@@ -89,8 +89,9 @@
     var stackFrame = function () {
       stBusy = false;
       var vh = innerHeight;
-      stacks.forEach(function (el) {
-        var top = el.getBoundingClientRect().top;
+      var tops = stacks.map(function (el) { return el.getBoundingClientRect().top; }); // спершу читаємо, потім пишемо
+      stacks.forEach(function (el, i) {
+        var top = tops[i];
         var e = Math.min(1, Math.max(0, (top - 80) / (vh - 80))); // 80 — висота шапки
         e = e * e * (3 - 2 * e);
         var k = Math.round(e * 1000) / 1000; if (k < 0.02) k = 0;
@@ -119,7 +120,7 @@
         var target = w[i], steps = reduced ? 0 : 4 + i + Math.floor(Math.random() * 4), k = 0;
         c.classList.remove('on');
         (function tick() {
-          if (k < steps && target !== ' ') { c.textContent = A[Math.floor(Math.random() * A.length)]; c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip'); k++; setTimeout(tick, 55); }
+          if (k < steps && target !== ' ') { c.textContent = A[Math.floor(Math.random() * A.length)]; if (c.animate) c.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(-80deg)' }, { transform: 'rotateX(0)' }], { duration: 120 }); k++; setTimeout(tick, 55); }
           else { c.textContent = target; if (target !== ' ') c.classList.add('on'); setTimeout(function () { c.classList.remove('on'); }, 600); }
         })();
       });
@@ -162,7 +163,7 @@
       var dy = scrollY - lastY; lastY = scrollY;
       boost += (Math.min(40, Math.abs(dy)) - boost) * 0.1;
       rows.forEach(function (r) {
-        var w = r.firstElementChild.offsetWidth || 1;
+        var w = r._w || (r._w = r.firstElementChild.offsetWidth || 1);
         r._x -= (0.6 + boost * 0.35) * (+r.dataset.dir) * (dy < 0 ? -1 : 1);
         if (r._x <= -w) r._x += w; if (r._x > 0) r._x -= w;
         r.style.transform = 'translate3d(' + r._x.toFixed(1) + 'px,0,0)';
@@ -173,6 +174,23 @@
       else if (!en[0].isIntersecting && on) { on = false; cancelAnimationFrame(raf); }
     }).observe($('.velo'));
   })();
+
+  addEventListener('resize', function () { $$('.velo-row').forEach(function (r) { r._w = 0; }); });
+
+  /* ---------- pause the border beam when the form is off-screen ---------- */
+  if ('IntersectionObserver' in window) $$('.beam').forEach(function (bm) {
+    new IntersectionObserver(function (e) { bm.classList.toggle('inview', e[0].isIntersecting); }).observe(bm);
+  });
+
+  /* ---------- warm up 3D modules while the browser is idle ---------- */
+  addEventListener('load', function () {
+    (window.requestIdleCallback || setTimeout)(function () {
+      if (navigator.connection && navigator.connection.saveData) return;
+      ['/vendor/three/three.module.min.js', '/kuzov.js', '/cargo.js', '/tex.js'].forEach(function (h) {
+        var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = h; document.head.appendChild(l);
+      });
+    }, { timeout: 4000 });
+  });
 
   /* ---------- steps timeline fill ---------- */
   (function () {
@@ -231,11 +249,10 @@
   /* ---------- services ---------- */
   var ICONS = {
     home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
-    brick: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M3 15h18M9 5v5M15 10v5M9 15v4"/>',
+    brick: '<path d="M3 20h18"/><path d="M4 15h7v5H4zM13 15h7v5h-7zM8 10h8v5H8z"/>',
     sofa: '<path d="M4 12V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z"/><path d="M5 18v2M19 18v2"/>',
-    box: '<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>',
-    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
-    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
+    box: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'
   };
   function renderServices() {
     var box = $('#srv');
@@ -432,7 +449,8 @@
     data = d; renderServices(); initPrices(); renderReviews(); updateTariff();
     lazy($('#kuzov'), '800px 0px', function () { loadModule('/kuzov.js'); });
     lazy($('#cargo'), '800px 0px', function () { loadModule('/cargo.js'); });
-    lazy($('#geo'), '900px 0px', function () { loadModule('/map.js'); });
+    lazy($('#geo'), '1500px 0px', function () { var l = document.createElement('link'); l.rel = 'preconnect'; l.href = 'https://tiles.openfreemap.org'; l.crossOrigin = ''; document.head.appendChild(l); });
+    lazy($('#geo'), '300px 0px', function () { loadModule('/map.js'); });
     document.dispatchEvent(new Event('vcd:data'));
     var h = location.hash && document.getElementById(location.hash.slice(1));
     if (h && h.id !== 'top') setTimeout(function () { h.scrollIntoView({ behavior: 'instant', block: 'start' }); }, 60);

@@ -149,17 +149,44 @@ export function display(text) {
 
 /* протектор шини (рельєф) */
 export function tread() {
-  return once('tread', () => toTex(canvas(64, 256, (x, w, h) => {
+  return once('tread', () => toTex(canvas(256, 256, (x, w, h) => {
     x.fillStyle = '#7a7a7a'; x.fillRect(0, 0, w, h);
     x.fillStyle = '#2a2a2a';
-    for (let y = 0; y < h; y += 16) { x.fillRect(4, y, 24, 6); x.fillRect(36, y + 8, 24, 6); }
-  }), { srgb: false, rx: 1, ry: 8 }));
+    // ламелі поперек ширини шини (v), 16 блоків по колу (u) на один повтор
+    for (let X = 0; X < w; X += 16) { x.fillRect(X + 2, 6, 6, 110); x.fillRect(X + 10, 140, 6, 110); }
+    x.fillRect(0, 122, w, 12);
+  }), { srgb: false, rx: 10, ry: 1 }));
 }
 
 export function radial(stops) {
   const c = canvas(256, 256, (x) => {
     const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
     stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+/* рельєф подушки: плетіння + стібок по краю кожної грані RoundedBox (UV 0..1 на грань) */
+export function cushionBump() {
+  return once('cushion', () => toTex(canvas(512, 512, (x, w, h) => {
+    x.fillStyle = '#808080'; x.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 3) { x.fillStyle = (y / 3) % 2 ? '#8e8e8e' : '#727272'; x.fillRect(0, y, w, 1.5); }
+    for (let i = 0; i < w; i += 3) { x.fillStyle = (i / 3) % 2 ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.08)'; x.fillRect(i, 0, 1.5, h); }
+    grain(x, w, h, 30);
+    // шов: заглиблення + пунктир стібків
+    x.strokeStyle = '#3a3a3a'; x.lineWidth = 5; x.strokeRect(14, 14, w - 28, h - 28);
+    x.strokeStyle = '#b0b0b0'; x.lineWidth = 3; x.setLineDash([9, 7]); x.strokeRect(24, 24, w - 48, h - 48);
+  }), { srgb: false }));
+}
+
+/* м'яка контактна тінь: прямокутник(и) розмиті через shadowBlur (працює і в Safari) */
+export function softShadow(rects, W = 512, H = 256, blur = 28) {
+  const c = canvas(W, H, (x) => {
+    x.shadowColor = 'rgba(0,0,0,1)'; x.shadowOffsetX = W * 2;
+    for (const [cx, cy, rw, rh, a, b = blur] of rects) {
+      x.shadowBlur = b; x.globalAlpha = a; x.fillStyle = '#000';
+      x.fillRect(cx * W - rw * W / 2 - W * 2, cy * H - rh * H / 2, rw * W, rh * H);
+    }
   });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }

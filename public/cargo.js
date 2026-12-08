@@ -61,10 +61,10 @@ if (!renderer) {
 
 function init() {
   const mobile = matchMedia('(max-width: 760px)').matches;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowEnd ? 1.5 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.95;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -75,7 +75,8 @@ function init() {
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
   const key = new THREE.DirectionalLight(0xfff3e2, 2.4); key.position.set(3, 6, 4); scene.add(key);
   const rim = new THREE.PointLight(0x9fd8ff, 22, 12, 2); rim.position.set(-3.2, 2.6, -2.4); scene.add(rim);
-  const fill = new THREE.PointLight(0x5ad4a2, 5, 9, 2); fill.position.set(3.5, 0.6, 2.5); scene.add(fill);
+  const fill = new THREE.PointLight(0x46d19a, 7, 9, 2); fill.position.set(3.5, 0.6, 2.5); scene.add(fill);
+  const rimE = new THREE.DirectionalLight(0x46d19a, 1.1); rimE.position.set(-4, 2.2, -3.5); scene.add(rimE);
   scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x2a2118, 0.55));
 
   const SEG = mobile ? 3 : 5;
@@ -83,8 +84,8 @@ function init() {
   const RB = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, SEG, Math.min(r, w / 2, h / 2, d / 2) * 0.999);
   const std = (o) => new THREE.MeshStandardMaterial(o);
   const phys = (o) => (mobile ? new THREE.MeshStandardMaterial(Object.fromEntries(Object.entries(o).filter(([k]) => !/^(clearcoat|sheen|transmission|thickness|ior)/.test(k)))) : new THREE.MeshPhysicalMaterial(o));
-  const fb = T.fabricBump();
-  const velvet = (color) => phys({ color, roughness: 0.82, bumpMap: fb, bumpScale: 0.6, sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.35) });
+  const fb = T.fabricBump(), cb = T.cushionBump();
+  const velvet = (color, bm = cb) => phys({ color, roughness: 0.82, bumpMap: bm, bumpScale: 1.2, sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.35) });
   const brushed = T.brushed();
   const M = {
     sofa: velvet(0x1c4550),
@@ -102,10 +103,11 @@ function init() {
     pvc: phys({ color: 0x8d969e, roughness: 0.35, clearcoat: 0.6 }),
     copper: std({ color: 0xc77b4b, roughness: 0.3, metalness: 1 }),
     bag: std({ map: T.bag(), roughness: 0.95, bumpMap: fb, bumpScale: 0.25 }),
-    white: phys({ color: 0xf2f4f6, roughness: 0.25, metalness: 0.02, clearcoat: 0.9, clearcoatRoughness: 0.15 }),
+    white: phys({ color: 0xe6eaed, roughness: 0.25, metalness: 0.02, clearcoat: 0.9, clearcoatRoughness: 0.15 }),
     panel: std({ color: 0xdfe3e7, roughness: 0.5 }),
     chrome: std({ color: 0xffffff, roughness: 0.08, metalness: 1 }),
-    steel: std({ color: 0xc9ced3, roughness: 0.32, metalness: 0.9, roughnessMap: brushed }),
+    steel: std({ color: 0xaeb5bc, roughness: 0.32, metalness: 0.9, roughnessMap: brushed }),
+    gap: std({ color: 0x0b0d0f, roughness: 0.7 }),
     darkSteel: std({ color: 0x3a4046, roughness: 0.35, metalness: 0.8 }),
     rubber: std({ color: 0x15181b, roughness: 0.85 }),
     glass: phys({ color: 0x1d3a44, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.55, clearcoat: 1 }),
@@ -128,6 +130,11 @@ function init() {
     for (const s of [-1, 1]) {                                                    // підлокітники з валиком
       add(g, RB(0.22, 0.52, 0.95, 0.08), M.sofa, s * 1.09, L + 0.28, 0);
       const r = add(g, new THREE.CylinderGeometry(0.14, 0.14, 0.95, CS), M.sofa2, s * 1.09, L + 0.56, 0); r.rotation.x = Math.PI / 2;
+    }
+    { // каретна стяжка: 6 ґудзиків одним InstancedMesh
+      const btn = new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 10, 6), M.piping, 6), m4 = new THREE.Matrix4(); let k = 0;
+      for (const x of [-0.52, 0.52]) for (const dx of [-0.25, 0, 0.25]) { m4.makeTranslation(x + dx, L + 0.8, -0.085 + 0.0); btn.setMatrixAt(k++, m4); }
+      g.add(btn);
     }
     const p1 = add(g, RB(0.44, 0.4, 0.14, 0.09), M.pillowA, -0.68, L + 0.74, -0.04); p1.rotation.set(-0.15, 0.25, 0.2);
     const p2 = add(g, RB(0.4, 0.36, 0.13, 0.09), M.pillowB, 0.72, L + 0.72, -0.03); p2.rotation.set(-0.12, -0.3, -0.16);
@@ -186,6 +193,9 @@ function init() {
     add(g, new THREE.CircleGeometry(0.17, CS), M.glass, 0, 0.4, 0.315);
     const dr = add(g, new THREE.CylinderGeometry(0.16, 0.16, 0.25, CS, 1, true), M.drum, 0, 0.4, 0.17); dr.rotation.x = Math.PI / 2;
     add(g, RB(0.5, 0.06, 0.012, 0.004), M.panel, 0, 0.06, 0.302);                 // сервісний люк
+    add(g, RB(0.6, 0.006, 0.006, 0.002), M.gap, 0, 0.703, 0.301);                 // шов панелі
+    add(g, RB(0.62, 0.006, 0.6, 0.002), M.gap, 0, 0.84, 0);                       // шов кришки
+    add(g, RB(0.035, 0.09, 0.03, 0.01), M.darkSteel, 0.215, 0.4, 0.33);          // ручка люка
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(g, new THREE.CylinderGeometry(0.03, 0.03, 0.03, 12), M.rubber, sx * 0.25, 0.015, sz * 0.24);
     return g;
   }
@@ -195,6 +205,7 @@ function init() {
     add(g, RB(0.72, 1.12, 0.06, 0.03), M.steel, 0, 0.62, 0.3);                    // нижні двері
     add(g, RB(0.72, 0.68, 0.06, 0.03), M.steel, 0, 1.53, 0.3);                    // верхні двері
     add(g, RB(0.7, 0.012, 0.03, 0.004), M.rubber, 0, 1.185, 0.31);                // щілина
+    add(g, RB(0.728, 1.8, 0.012, 0.004), M.gap, 0, 0.96, 0.266);                  // темний ущільнювач між корпусом і дверима
     for (const [y, h] of [[0.75, 0.6], [1.48, 0.36]]) {                           // ручки
       add(g, new THREE.CylinderGeometry(0.014, 0.014, h, 16), M.chrome, 0.28, y, 0.385);
       for (const dy of [-h / 2 + 0.03, h / 2 - 0.03]) add(g, RB(0.02, 0.02, 0.05, 0.006), M.chrome, 0.28, y + dy, 0.355);
@@ -215,7 +226,7 @@ function init() {
   const radialTex = T.radial;
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5), new THREE.MeshBasicMaterial({ map: radialTex([[0, 'rgba(70,209,154,.22)'], [0.35, 'rgba(70,209,154,.06)'], [1, 'rgba(70,209,154,0)']]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = -0.14; scene.add(glow);
-  const shadowTex = radialTex([[0, 'rgba(0,0,0,.8)'], [0.6, 'rgba(0,0,0,.3)'], [1, 'rgba(0,0,0,0)']]);
+  const shadowTex = T.softShadow([[0.5, 0.5, 0.62, 0.62, 0.85, 14], [0.5, 0.5, 0.7, 0.7, 0.45, 60]], 256, 256);
 
   /* objects */
   const objs = items.map((it, i) => {
@@ -227,9 +238,9 @@ function init() {
     inner.position.set(-c.x * s, 0, -c.z * s);
     const pivot = new THREE.Group(); pivot.add(inner);
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
-    sh.rotation.x = -Math.PI / 2; sh.position.y = 0.002; sh.scale.set(size.x * s * 1.5, size.z * s * 1.5, 1);
-    pivot.add(sh);
-    pivot.userData = { base: [0.5, 0.65, 0.6, 0.45, 0.4][i % 5], h: size.y * s };
+    sh.rotation.x = -Math.PI / 2; sh.position.y = 0.002; sh.scale.set(size.x * s * 1.45, size.z * s * 1.45, 1);
+    inner.add(sh); sh.position.set(c.x, 0.002, c.z); sh.scale.set(size.x * 1.45, size.z * 1.45, 1);
+    pivot.userData = { base: -0.45, h: size.y * s };
     scene.add(pivot);
     return pivot;
   });
@@ -241,8 +252,8 @@ function init() {
     renderer.setSize(w, h, false);
     const a = w / h; camera.aspect = a;
     const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const zFitW = 1.75 / (tanH * a), zFitH = 1.75 / tanH;
-    const z = Math.max(zFitW, zFitH * 0.95, 6.2);
+    const zFitW = (a < 0.8 ? 1.38 : 1.75) / (tanH * a), zFitH = 1.75 / tanH;
+    const z = Math.max(zFitW, zFitH * 0.95, a < 0.8 ? 5.4 : 6.2);
     camera.position.set(0, z * 0.28, z);
     camera.lookAt(0, a < 0.8 ? 0.55 : 0.85, 0);
     camera.updateProjectionMatrix();
@@ -281,12 +292,12 @@ function init() {
       o.visible = ad < 1.6;
       if (!o.visible) return;
       o.position.set(d * spacing, Math.max(0, 1 - ad) * 0.08 + Math.sin(t * 1.4) * 0.02 * Math.max(0, 1 - ad), -Math.min(1, ad) * 1.6);
-      o.rotation.y = o.userData.base + drag + t * 0.22 + d * 0.9 + mx * 0.25;
+      o.rotation.y = o.userData.base + drag + Math.sin(t * 0.4) * 0.35 + d * 0.9 + mx * 0.25;
       o.rotation.x = my * 0.06 * Math.max(0, 1 - ad);
       o.scale.setScalar(1 - Math.min(1, ad) * 0.18);
     });
     ringMat.opacity = 0.6 + Math.sin(t * 2) * 0.25;
-    const moving = Math.abs(target - p) > 0.0005 || Math.abs(dragV) > 0.0005 || !reduced;
+    const moving = Math.abs(target - p) > 0.0005 || Math.abs(dragV) > 0.0005 || !!down || (!reduced && !lowEnd);
     if (moving || needRender) { renderer.render(scene, camera); needRender = false; }
   }
   function start() { if (!raf && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
@@ -300,6 +311,7 @@ function init() {
   addEventListener('resize', checkVis);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
   showItem(Math.round(p));
-  renderer.compile(scene, camera);
+  renderer.debug.checkShaderErrors = false;
+  (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve(renderer.compile(scene, camera))).catch(() => {});
   checkVis();
 }
