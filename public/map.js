@@ -67,7 +67,7 @@ async function boot() {
   openBtn.type = 'button'; openBtn.className = 'btn btn-accent map-open'; openBtn.textContent = 'Відкрити карту';
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button'; closeBtn.className = 'map-close'; closeBtn.setAttribute('aria-label', 'Закрити карту'); closeBtn.textContent = '×';
-  wrap.append(openBtn, closeBtn);
+  el.append(openBtn); wrap.append(closeBtn);
   function setFull(on) {
     wrap.classList.toggle('full', on);
     document.documentElement.style.overflow = on ? 'hidden' : '';
