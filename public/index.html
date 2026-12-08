@@ -13,17 +13,15 @@
 <meta property="og:title" content="VCD Delivery — вантажні перевезення та доставка">
 <meta property="og:description" content="Volkswagen Crafter, кузов 4,2 м. Чорноморськ, Одеса, область і вся Україна. З вантажниками або без.">
 <meta property="og:url" content="https://vcd-delivery.pages.dev/">
-<meta property="og:image" content="https://vcd-delivery.pages.dev/van.avif">
+<meta property="og:image" content="https://vcd-delivery.pages.dev/van2.avif">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E1013'/%3E%3Cpath d='M7 10h5l4 12 4-12h5' stroke='%23FFFFFF' stroke-width='3.2' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600;700;800;900&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
-<link rel="preload" as="image" href="/van.avif" type="image/avif" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/vendor/fonts/geologica-cyrillic-wght-normal.woff2" crossorigin>
+<link rel="preload" as="image" href="/van2.avif" type="image/avif" fetchpriority="high">
 <link rel="stylesheet" href="/styles.css">
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.min.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/addons/"}}</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"MovingCompany","name":"VCD Delivery","alternateName":"Van Cargo Delivery","telephone":"+380973479290","areaServed":["Чорноморськ","Одеська область","Україна"],"address":{"@type":"PostalAddress","addressLocality":"Чорноморськ","addressRegion":"Одеська область","addressCountry":"UA"},"openingHours":"Mo-Su 09:00-23:59","url":"https://vcd-delivery.pages.dev/","image":"https://vcd-delivery.pages.dev/van.avif"}
+{"@context":"https://schema.org","@type":"MovingCompany","name":"VCD Delivery","alternateName":"Van Cargo Delivery","telephone":"+380973479290","areaServed":["Чорноморськ","Одеська область","Україна"],"address":{"@type":"PostalAddress","addressLocality":"Чорноморськ","addressRegion":"Одеська область","addressCountry":"UA"},"openingHours":"Mo-Su 09:00-23:59","url":"https://vcd-delivery.pages.dev/","image":"https://vcd-delivery.pages.dev/van2.avif"}
 </script>
 </head>
 <body>
@@ -41,6 +39,7 @@
       <a href="#about">Про нас</a>
       <a href="#contacts">Контакти</a>
       <a class="menu-phone" href="tel:+380973479290">+380 97 347 92 90</a>
+      <a class="menu-tg" href="https://t.me/meowozavr" target="_blank" rel="noopener">Telegram @meowozavr</a>
       <a class="btn btn-accent menu-cta" href="#request">Залишити заявку</a>
     </nav>
     <a class="btn btn-sm btn-accent nav-cta" href="#request">Залишити заявку</a>
@@ -61,14 +60,14 @@
         <h1 id="hero-title">Вантажні перевезення й доставка</h1>
         <p class="hero-sub">Volkswagen Crafter із кузовом 4,2 м. Чорноморськ, Одеса, область і вся Україна. З вантажниками або без.</p>
         <div class="hero-btns">
-          <a class="btn btn-accent" href="#calc">Розрахувати вартість</a>
+          <a class="btn btn-accent shine magnet" href="#calc">Розрахувати вартість</a>
           <a class="btn btn-ghost" href="#services">Наші послуги</a>
         </div>
       </div>
       <div class="stage" id="stage">
         <div class="stage-3d" id="stage3d">
           <span class="floor" aria-hidden="true"></span>
-          <img class="van" src="/van.avif" width="820" height="868" alt="Наш фургон Volkswagen Crafter" fetchpriority="high" decoding="async">
+          <img class="van" src="/van2.avif" width="820" height="868" alt="Наш фургон Volkswagen Crafter" fetchpriority="high" decoding="async">
           <span class="sheen" aria-hidden="true"></span>
           <span class="chip c1"><b>4,2 м</b>довжина кузова</span>
           <span class="chip c2"><b>1,9 м</b>висота кузова</span>
@@ -77,6 +76,21 @@
       </div>
     </div>
     <a class="scroll-cue" href="#adv" aria-label="Гортати далі"><span></span></a>
+  </section>
+
+  <section class="board-sec" aria-label="Куди возимо">
+    <div class="wrap board-wrap">
+      <div class="board reveal">
+        <p class="board-from"><span class="dot" aria-hidden="true"></span>Відправлення: Чорноморськ</p>
+        <div class="flap" id="flap" role="img" aria-label="Одеса, Овідіополь, Санжійка, вся Україна" data-words="ОДЕСА|ОВІДІОПОЛЬ|САНЖІЙКА|ВСЯ УКРАЇНА|ДАЛЬНИК|РОКСОЛАНИ"></div>
+      </div>
+      <ul class="stats">
+        <li class="reveal"><b><span data-count="4.2" data-dec="1">4,2</span><small>м</small></b><span>довжина кузова</span></li>
+        <li class="reveal"><b><span data-count="1.9" data-dec="1">1,9</span><small>м</small></b><span>висота кузова</span></li>
+        <li class="reveal"><b><span data-count="36">36</span></b><span>населених пунктів із фіксованою ціною</span></li>
+        <li class="reveal"><b><span data-count="150">150</span><small>грн</small></b><span>за поверх, працюють двоє вантажників</span></li>
+      </ul>
+    </div>
   </section>
 
   <section class="sec stack dark" id="adv" aria-labelledby="adv-title">
@@ -161,17 +175,22 @@
         </ul>
       </div>
       <div class="mcta reveal">
-        <p>Розкажіть, що потрібно перевезти, звідки й куди. Якщо потрібні вантажники, вкажіть поверх і чи є ліфт.</p>
+        <p>Розкажіть, що потрібно перевезти, звідки й куди. Вантажники — 150 грн за поверх, працюють двоє: вкажіть поверх і чи є ліфт.</p>
         <a class="btn btn-accent" href="#calc">Розрахувати доставку</a>
       </div>
     </div>
   </section>
 
+  <div class="velo" aria-hidden="true">
+    <div class="velo-row" data-dir="1"><span>Переїзди • Меблі • Техніка • Будматеріали • Вантажники • </span></div>
+    <div class="velo-row velo-out" data-dir="-1"><span>Чорноморськ • Одеса • Область • Вся Україна • </span></div>
+  </div>
+
   <section class="sec dark" id="geo" aria-labelledby="geo-title">
     <div class="wrap">
       <header class="sec-head reveal">
         <h2 id="geo-title">Карта доставки й ціни</h2>
-        <p>База — у Чорноморську. Возимо по місту, до Одеси та по селах області. Ціна вказана за доставку машиною, вантажники оплачуються окремо.</p>
+        <p>База — у Чорноморську. Возимо по місту, до Одеси та по селах області. Ціна вказана за доставку машиною. Вантажники оплачуються окремо: 150 грн за поверх, працюють двоє.</p>
       </header>
       <div class="geo">
         <div class="map-wrap reveal">
@@ -207,7 +226,7 @@
         <p>Заповніть форму, і ми передзвонимо з точною ціною. Якщо пункт призначення є в нашому прайсі, орієнтовну вартість покажемо одразу.</p>
         <div class="tariff" id="tariff" hidden></div>
       </header>
-      <form class="form reveal" id="calc-form" data-kind="Розрахунок вартості" novalidate>
+      <form class="form beam reveal" id="calc-form" data-kind="Розрахунок вартості" novalidate>
         <div class="row2">
           <div class="f"><label for="c-from">Звідки</label><input class="field" id="c-from" name="from" list="places" value="м. Чорноморськ" required maxlength="120" autocomplete="off"></div>
           <div class="f"><label for="c-to">Куди</label><input class="field" id="c-to" name="to" list="places" required maxlength="120" autocomplete="off" placeholder="Почніть вводити"></div>
@@ -217,14 +236,13 @@
             <select class="field" id="c-type" name="cargo">
               <option>Квартирний переїзд</option><option>Меблі та техніка</option><option>Будматеріали</option><option>Офісний переїзд</option><option>Термінова доставка</option><option>Інше</option>
             </select></div>
-          <div class="f"><label for="c-tr">Вантажники</label>
-            <select class="field" id="c-tr" name="transport">
-              <option>Без вантажників</option><option>З вантажниками</option>
-            </select></div>
+          <div class="f"><span class="lbl" id="c-tr-l">Вантажники</span>
+            <label class="switch"><input type="checkbox" id="c-tr-sw" role="switch" aria-labelledby="c-tr-l c-tr-txt"><span class="sw-track" aria-hidden="true"><span class="sw-thumb"></span></span><span class="sw-text" id="c-tr-txt">Без вантажників</span></label>
+            <input type="hidden" id="c-tr" name="transport" value="Без вантажників"></div>
         </div>
         <div class="f"><label for="c-item">Що потрібно перевезти <span class="opt">необов’язково</span></label><input class="field" id="c-item" name="item" maxlength="200" placeholder="Наприклад, диван і холодильник"></div>
         <div class="row3">
-          <div class="f"><label for="c-floor">Поверх <span class="opt">необов’язково</span></label><input class="field" id="c-floor" name="floor" type="number" inputmode="numeric" min="0" max="50" step="1"></div>
+          <div class="f"><label for="c-floor">Поверх <span class="opt">необов’язково</span></label><div class="stepper"><button type="button" class="st-btn" data-step="-1" aria-label="Менше на один поверх">−</button><input class="field" id="c-floor" name="floor" type="number" inputmode="numeric" min="0" max="50" step="1"><button type="button" class="st-btn" data-step="1" aria-label="Більше на один поверх">+</button></div></div>
           <div class="f"><label for="c-lift">Ліфт</label>
             <select class="field" id="c-lift" name="lift"><option value="">Не важливо</option><option>Є ліфт</option><option>Ліфт вантажний</option><option>Немає ліфта</option></select></div>
           <div class="f"><label for="c-w">Вага, кг <span class="opt">орієнтовно</span></label><input class="field" id="c-w" name="weight" type="number" inputmode="decimal" min="0" max="5000" step="any"></div>
@@ -235,7 +253,7 @@
         </div>
         <div class="f"><label for="c-msg">Коментар <span class="opt">необов’язково</span></label><textarea class="field" id="c-msg" name="message" rows="3" maxlength="1000" placeholder="Зручний час, особливості під’їзду"></textarea></div>
         <div class="hp" aria-hidden="true"><label>Не заповнюйте це поле<input name="website" tabindex="-1" autocomplete="off"></label></div>
-        <button class="btn btn-accent btn-wide" type="submit">Отримати розрахунок</button>
+        <button class="btn btn-accent btn-wide shine" type="submit">Отримати розрахунок</button>
         <p class="form-msg" role="status" aria-live="polite"></p>
         <p class="legal">Натискаючи кнопку, ви погоджуєтеся з <a href="/privacy">політикою конфіденційності</a>.</p>
       </form>
@@ -245,7 +263,7 @@
   <section class="sec stack dark" aria-labelledby="steps-title">
     <div class="wrap">
       <header class="sec-head reveal"><h2 id="steps-title">Як ми працюємо</h2></header>
-      <ol class="steps">
+      <ol class="steps" id="steps">
         <li class="reveal"><h3>Отримуємо заявку</h3><p>Телефоном, у месенджері або через форму на сайті.</p></li>
         <li class="reveal"><h3>Обговорюємо деталі</h3><p>Що веземо, звідки й куди, чи потрібен підйом на поверх.</p></li>
         <li class="reveal"><h3>Розраховуємо вартість</h3><p>Називаємо суму до виїзду. Для сіл із прайсу вона фіксована.</p></li>
@@ -259,7 +277,7 @@
     <div class="wrap about">
       <figure class="about-img reveal tilt" aria-hidden="true">
         <span class="about-word">Van Cargo Delivery</span>
-        <img src="/van.avif" width="820" height="868" loading="lazy" decoding="async" alt="">
+        <img src="/van2.avif" width="820" height="868" loading="lazy" decoding="async" alt="">
       </figure>
       <div class="about-txt reveal">
         <h2 id="about-title">Про нас</h2>
@@ -283,6 +301,7 @@
       <div class="reveal">
         <h2 id="req-title">Потрібна надійна доставка вантажу?</h2>
         <p>Залиште телефон, і ми передзвонимо. Або зателефонуйте самі: <a class="ul" href="tel:+380973479290">+380 97 347 92 90</a></p>
+        <a class="btn btn-dark tg-btn" href="https://t.me/meowozavr" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.2 2.9 11.4c-1.1.4-1.1 1.6 0 2l4.6 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.6 3.4c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-1-.7-1.8-1.5-1.5zM9.6 14.3l8.2-6.3-6.6 7.3-.3 3-1.3-4z"/></svg>Написати в Telegram</a>
       </div>
       <form class="form form-dark reveal" id="req-form" data-kind="Зворотний зв’язок" novalidate>
         <div class="f"><label for="r-name">Ім’я</label><input class="field" id="r-name" name="name" required minlength="2" maxlength="60" autocomplete="name"></div>
@@ -312,7 +331,7 @@
     <div>
       <h3>Месенджери</h3>
       <a href="viber://chat?number=%2B380973479290">Viber</a>
-      <a href="https://t.me/+380973479290" target="_blank" rel="noopener">Telegram</a>
+      <a href="https://t.me/meowozavr" target="_blank" rel="noopener">Telegram @meowozavr</a>
     </div>
     <nav aria-label="Розділи сайту">
       <h3>Розділи</h3>
@@ -323,8 +342,9 @@
 </footer>
 
 <div class="mbar" id="mbar">
-  <a class="btn btn-accent" href="tel:+380973479290">Зателефонувати</a>
+  <a class="btn btn-accent shine" href="tel:+380973479290">Зателефонувати</a>
   <a class="btn btn-ghost" href="#calc">Розрахунок</a>
+  <a class="btn btn-ghost mbar-tg" href="https://t.me/meowozavr" target="_blank" rel="noopener" aria-label="Написати в Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.2 2.9 11.4c-1.1.4-1.1 1.6 0 2l4.6 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.6 3.4c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-1-.7-1.8-1.5-1.5zM9.6 14.3l8.2-6.3-6.6 7.3-.3 3-1.3-4z"/></svg></a>
 </div>
 
 <datalist id="places"></datalist>

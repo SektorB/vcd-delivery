@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as T from './tex.js';
 
 const VCD = window.VCD;
 const canvas = document.getElementById('kcanvas');
@@ -49,7 +50,7 @@ function progress() {
 }
 
 let renderer = null;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowEnd, alpha: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
 if (!renderer) {
   canvas.hidden = true;
   document.getElementById('kfallback').hidden = false;
@@ -58,37 +59,46 @@ if (!renderer) {
 } else init();
 
 function init() {
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lowEnd ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMappingExposure = 1.1;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.5;
+  scene.environmentIntensity = 0.8;
   pmrem.dispose();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
-  const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(4, 7, 5); scene.add(key);
-  const back = new THREE.PointLight(0xffffff, 18, 14, 2); back.position.set(-3, 3, -3); scene.add(back);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.15));
+  const key = new THREE.DirectionalLight(0xfff1de, 2.3); key.position.set(4, 7, 5); scene.add(key);
+  const back = new THREE.PointLight(0x9fd8ff, 22, 16, 2); back.position.set(-3, 3.5, -3); scene.add(back);
+  const fillG = new THREE.PointLight(0x52e08f, 6, 10, 2); fillG.position.set(3, 0.8, 3); scene.add(fillG);
+  scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x2a2118, 0.5));
 
   const L = 4.2, H = 1.9, W = 1.8; // ширина лише для пропорцій, на сайті не вказується
-  const SEG = lowEnd ? 2 : 3;
+  const SEG = lowEnd ? 3 : 4;
   const RB = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, SEG, Math.min(r, w / 2, h / 2, d / 2) * 0.999);
   const std = (o) => new THREE.MeshStandardMaterial(o);
   const M = {
-    floor: std({ color: 0x16191d, roughness: 0.6, metalness: 0.3 }),
-    wall: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0, transparent: true, opacity: 0.045, depthWrite: false, side: THREE.DoubleSide }),
+    floor: std({ map: T.plywood(), roughness: 0.75 }),
+    wall: new THREE.MeshStandardMaterial({ color: 0xe8f0f5, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide }),
     steel: std({ color: 0xc9ced4, roughness: 0.28, metalness: 0.85 }),
-    metal: std({ color: 0xa9afb6, roughness: 0.35, metalness: 0.9 }),
-    fridge: std({ color: 0xe3e6e9, roughness: 0.3, metalness: 0.4 }),
+    copper: std({ color: 0xc77b4b, roughness: 0.3, metalness: 1 }),
+    metal: std({ map: T.galvanized(), roughness: 0.35, metalness: 0.85 }),
+    fridge: std({ color: 0xd3d8dd, roughness: 0.3, metalness: 0.85, roughnessMap: T.brushed() }),
     dark: std({ color: 0x15181c, roughness: 0.5 }),
-    card: std({ color: 0x8f9398, roughness: 0.92 }),
-    card2: std({ color: 0xb7babe, roughness: 0.9 }),
-    tape: std({ color: 0x1b1e22, roughness: 0.55 }),
-    strap: std({ color: 0x0b0c0e, roughness: 0.7 }),
-    buckle: std({ color: 0xffffff, roughness: 0.3, metalness: 0.8 })
+    card: std({ map: T.kraft(true), roughness: 0.9 }),
+    card2: std({ map: T.kraft(false), roughness: 0.9 }),
+    tape: std({ color: 0x8a5a2b, roughness: 0.35 }),
+    strap: std({ color: 0x27b866, roughness: 0.6 }),
+    buckle: std({ color: 0xffffff, roughness: 0.15, metalness: 1 }),
+    pallet: std({ map: T.wood(), roughness: 0.7 }),
+    paint: lowEnd ? std({ color: 0xf1f3f5, roughness: 0.25, metalness: 0.1 }) : new THREE.MeshPhysicalMaterial({ color: 0xf1f3f5, roughness: 0.25, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.12 }),
+    glass: std({ color: 0x0d1a22, roughness: 0.05, metalness: 0.6 }),
+    plastic: std({ color: 0x1a1d21, roughness: 0.6 }),
+    lamp: std({ color: 0xffffff, emissive: 0xeaf6ff, emissiveIntensity: 1.2, roughness: 0.2 }),
+    tyre: std({ color: 0x141618, roughness: 0.9, bumpMap: T.tread(), bumpScale: 2 }),
+    rim: std({ color: 0xbfc5cc, roughness: 0.25, metalness: 1 })
   };
   const root = new THREE.Group(); scene.add(root);
 
@@ -105,16 +115,48 @@ function init() {
   grid.material.transparent = true; grid.material.opacity = 0.55; root.add(grid);
 
   // кузов
-  const body = new THREE.Group(); root.add(body);
-  const floor = new THREE.Mesh(RB(L, 0.06, W, 0.02), M.floor); floor.position.y = -0.03; body.add(floor);
+  const body = new THREE.Group(); body.position.y = 0.55; root.add(body);
+  const floor = new THREE.Mesh(RB(L, 0.08, W, 0.02), M.floor); floor.position.y = -0.04; body.add(floor);
   const walls = new THREE.Group(); body.add(walls);
   const pl = (w, h, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), M.wall); m.position.set(x, y, z); m.rotation.y = ry; walls.add(m); };
   pl(L, H, 0, H / 2, -W / 2, 0); pl(W, H, -L / 2, H / 2, 0, Math.PI / 2);
   const roof = new THREE.Mesh(new THREE.PlaneGeometry(L, W), M.wall); roof.rotation.x = Math.PI / 2; roof.position.y = H; walls.add(roof);
   const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(L, H, W));
-  const edgeMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 });
   const edges = new THREE.LineSegments(edgeGeo, edgeMat); edges.position.y = H / 2; body.add(edges);
   const EDGE_V = edgeGeo.attributes.position.count;
+
+  const add = (g, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
+  // фургон: кабіна, пороги, колеса (з'являються разом із кузовом)
+  const shell = new THREE.Group(); body.add(shell);
+  {
+    const sh = new THREE.Shape();
+    [[-2.1, -0.23], [-3.05, -0.23], [-3.22, -0.06], [-3.22, 0.48], [-3.0, 0.78], [-2.72, 0.86], [-2.32, 1.72], [-2.1, 1.92]].forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y)));
+    sh.closePath();
+    const cabGeo = new THREE.ExtrudeGeometry(sh, { depth: W, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
+    cabGeo.translate(0, 0, -W / 2);
+    shell.add(new THREE.Mesh(cabGeo, M.paint));
+    const ws = new THREE.PlaneGeometry(W - 0.24, 0.88); ws.rotateY(-Math.PI / 2); ws.rotateZ(-0.435); ws.translate(-2.52 - 0.907 * 0.04, 1.29 + 0.42 * 0.04, 0);
+    shell.add(new THREE.Mesh(ws, M.glass));
+    const sw = new THREE.Shape(); [[-2.25, 0.98], [-2.66, 0.98], [-2.37, 1.6], [-2.25, 1.7]].forEach(([x, y], i) => (i ? sw.lineTo(x, y) : sw.moveTo(x, y)));
+    const swGeo = new THREE.ShapeGeometry(sw);
+    const glassD = M.glass.clone(); glassD.side = THREE.DoubleSide;
+    for (const s of [-1, 1]) { const m = new THREE.Mesh(swGeo, glassD); m.position.z = s * (W / 2 + 0.035); shell.add(m); }
+    for (const s of [-1, 1]) {
+      add(shell, RB(0.05, 0.14, 0.3, 0.03), M.lamp, -3.245, 0.36, s * 0.6);
+      add(shell, RB(0.1, 0.16, 0.05, 0.02), M.plastic, -2.66, 1.02, s * (W / 2 + 0.12));
+    }
+    add(shell, RB(0.04, 0.26, 0.86, 0.02), M.plastic, -3.24, 0.2, 0);
+    add(shell, RB(0.14, 0.17, W + 0.06, 0.05), M.plastic, -3.19, -0.14, 0);
+    add(shell, RB(L, 0.2, W, 0.03), M.paint, 0, -0.13, 0);
+    add(shell, RB(L + 0.02, 0.05, W + 0.02, 0.02), M.plastic, 0, -0.235, 0);
+    const tyre = new THREE.CylinderGeometry(0.3, 0.3, 0.22, 32); tyre.rotateX(Math.PI / 2);
+    const rimG = new THREE.CylinderGeometry(0.19, 0.19, 0.225, 24); rimG.rotateX(Math.PI / 2);
+    for (const x of [-2.72, 1.3]) for (const s of [-1, 1]) {
+      add(shell, tyre, M.tyre, x, -0.25, s * (W / 2 - 0.1));
+      add(shell, rimG, M.rim, x, -0.25, s * (W / 2 - 0.1));
+    }
+  }
 
   // розмірні лінії з підписами
   function label(text) {
@@ -123,7 +165,7 @@ function init() {
     const draw = () => {
       x.clearRect(0, 0, 512, 160);
       x.font = '600 104px Geologica, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillStyle = '#ffffff'; x.fillText(text, 256, 84);
+      x.fillStyle = '#3ce284'; x.fillText(text, 256, 84);
     };
     draw();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
@@ -135,7 +177,7 @@ function init() {
     const g = new THREE.Group();
     const pts = [a, b, a.clone().add(tick), a.clone().sub(tick), b.clone().add(tick), b.clone().sub(tick)];
     const geo = new THREE.BufferGeometry().setFromPoints([pts[0], pts[1], pts[2], pts[3], pts[4], pts[5]]);
-    const m = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 });
+    const m = new THREE.LineBasicMaterial({ color: 0x3ce284, transparent: true, opacity: 0 });
     g.add(new THREE.LineSegments(geo, m)); g.userData.mat = m; return g;
   }
   const lenDim = dimLine(new THREE.Vector3(-L / 2, 0, W / 2 + 0.45), new THREE.Vector3(L / 2, 0, W / 2 + 0.45), new THREE.Vector3(0, 0, 0.12));
@@ -144,17 +186,16 @@ function init() {
   const hLbl = label('1,9 м'); hLbl.position.set(L / 2 + 0.4, H + 0.32, W / 2); hDim.add(hLbl); body.add(hDim);
 
   // вантаж
-  const add = (g, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); g.add(m); return m; };
   const longs = new THREE.Group(); body.add(longs);
   const pipe = new THREE.CylinderGeometry(0.035, 0.035, 4.0, lowEnd ? 10 : 18, 1, true);
-  [[0.06, -0.62], [0.06, -0.53], [0.06, -0.44], [0.13, -0.575], [0.13, -0.485]].forEach(([y, z]) => { const m = add(longs, pipe, M.steel, 0, y + 0.04, z); m.rotation.z = Math.PI / 2; });
+  [[0.06, -0.62], [0.06, -0.53], [0.06, -0.44], [0.13, -0.575], [0.13, -0.485]].forEach(([y, z], i) => { const m = add(longs, pipe, i % 2 ? M.copper : M.steel, 0, y + 0.04, z); m.rotation.z = Math.PI / 2; });
   for (let i = 0; i < 3; i++) add(longs, RB(4.0, 0.05, 0.1, 0.01), M.metal, 0, 0.03 + i * 0.05, -0.3);
 
   const fridge = new THREE.Group(); body.add(fridge);
   add(fridge, RB(0.68, 1.78, 0.64, 0.045), M.fridge, 0, 0.89, 0);
-  add(fridge, RB(0.66, 0.012, 0.01, 0.004), M.dark, 0, 0.62, 0.322);
-  add(fridge, RB(0.03, 0.5, 0.04, 0.012), M.dark, 0.27, 1.15, 0.34);
-  add(fridge, RB(0.03, 0.3, 0.04, 0.012), M.dark, 0.27, 0.38, 0.34);
+  add(fridge, RB(0.66, 0.012, 0.01, 0.004), M.dark, 0, 1.18, 0.322);
+  add(fridge, new THREE.CylinderGeometry(0.014, 0.014, 0.6, 14), M.buckle, 0.27, 0.8, 0.36);
+  add(fridge, new THREE.CylinderGeometry(0.014, 0.014, 0.34, 14), M.buckle, 0.27, 1.45, 0.36);
   const FRIDGE_AT = new THREE.Vector3(-L / 2 + 0.5, 0, -0.42);
 
   const boxes = [];
@@ -163,10 +204,9 @@ function init() {
     [-0.75, 0, -0.35, 0.8, 0.55, 0.6], [0.15, 0, -0.35, 0.8, 0.55, 0.6], [1.05, 0, -0.35, 0.8, 0.55, 0.6],
     [-0.75, 0.6, 0.35, 0.7, 0.5, 0.56], [0.15, 0.6, 0.35, 0.7, 0.45, 0.56], [-0.75, 0.55, -0.35, 0.7, 0.5, 0.56]
   ];
-  if (lowEnd) slots.splice(7);
   slots.forEach(([x, y, z, w, h, d], i) => {
     const b = new THREE.Group();
-    add(b, RB(w, h, d, 0.015), i % 2 ? M.card2 : M.card, 0, h / 2, 0);
+    add(b, RB(w, h, d, 0.015), i % 3 ? M.card2 : M.card, 0, h / 2, 0);
     add(b, RB(w + 0.004, 0.006, 0.07, 0.002), M.tape, 0, h + 0.002, 0);
     b.userData.to = new THREE.Vector3(x, y + 0.16, z);
     b.userData.ry = (i % 3 - 1) * 0.04;
@@ -181,7 +221,7 @@ function init() {
     add(straps, RB(0.09, 0.03, 0.06, 0.008), M.buckle, x, top + 0.02, 0.5);
   });
   // піддон під коробками
-  const pallet = add(body, RB(2.7, 0.14, 1.5, 0.02), M.dark, 0.15, 0.07, 0);
+  const pallet = add(body, RB(2.7, 0.14, 1.5, 0.02), M.pallet, 0.15, 0.07, 0);
 
   /* ---------- sizing ---------- */
   let R = 9, needRender = true;
@@ -190,7 +230,7 @@ function init() {
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    R = Math.min(20, Math.max(8.2, 3.9 / (tanH * camera.aspect)));
+    R = small ? Math.min(19, Math.max(8.6, 2.95 / (tanH * camera.aspect))) : Math.min(23, Math.max(9.2, 4.5 / (tanH * camera.aspect)));
     camera.updateProjectionMatrix(); needRender = true;
   }
   new ResizeObserver(resize).observe(canvas); resize();
@@ -213,6 +253,7 @@ function init() {
     edges.geometry.setDrawRange(0, Math.max(2, Math.round(e * EDGE_V / 2) * 2));
     M.wall.opacity = 0.045 * e;
     floor.scale.set(Math.max(0.001, e), 1, 1);
+    shell.scale.set(1, Math.max(0.001, e), 1);
     lenDim.userData.mat.opacity = seg(p, 0.08, 0.2) * 0.85; lenLbl.material.opacity = seg(p, 0.1, 0.22);
     // 2) довгомір заїжджає через задні двері
     const a = out(seg(p, 0.14, 0.34));
@@ -235,11 +276,11 @@ function init() {
     const sk = seg(p, 0.9, 0.98);
     straps.scale.set(1, 1, Math.max(0.001, sk)); straps.visible = sk > 0.001;
     // камера облітає кузов
-    const ang = -0.75 + p * 1.55 + mx * 0.12 + (reduced ? 0 : Math.sin(t * 0.25) * 0.03);
+    const ang = (small ? 0.62 + p * 0.75 : -0.75 + p * 1.55) + mx * 0.12 + (reduced ? 0 : Math.sin(t * 0.25) * 0.03);
     const el = 0.36 - p * 0.1 + my * 0.05;
     const r = R * (1 - 0.06 * Math.sin(p * Math.PI));
     camera.position.set(Math.sin(ang) * r * Math.cos(el), 0.9 + Math.sin(el) * r, Math.cos(ang) * r * Math.cos(el));
-    camera.lookAt(0, small ? 0.75 : 0.85, 0);
+    camera.lookAt(-0.45, small ? 1.25 : 1.35, 0);
   }
 
   let p = progress(), visible = false, raf = 0, last = 0, t = 0;

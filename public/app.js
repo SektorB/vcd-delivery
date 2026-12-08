@@ -107,6 +107,96 @@
     onStack();
   }
 
+  /* ---------- departure board (split-flap) ---------- */
+  (function () {
+    var el = $('#flap'); if (!el) return;
+    var words = el.dataset.words.split('|'), N = 11, A = 'АБВГДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ';
+    var cells = [];
+    for (var i = 0; i < N; i++) { var c = document.createElement('span'); c.className = 'cell'; c.textContent = ' '; el.appendChild(c); cells.push(c); }
+    function show(word) {
+      var w = (word + '           ').slice(0, N);
+      cells.forEach(function (c, i) {
+        var target = w[i], steps = reduced ? 0 : 4 + i + Math.floor(Math.random() * 4), k = 0;
+        c.classList.remove('on');
+        (function tick() {
+          if (k < steps && target !== ' ') { c.textContent = A[Math.floor(Math.random() * A.length)]; c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip'); k++; setTimeout(tick, 55); }
+          else { c.textContent = target; if (target !== ' ') c.classList.add('on'); setTimeout(function () { c.classList.remove('on'); }, 600); }
+        })();
+      });
+    }
+    var wi = 0, timer = 0, seen = false;
+    function loop() { show(words[wi % words.length]); wi++; timer = setTimeout(loop, 3200); }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        if (en[0].isIntersecting) { if (!timer) loop(); seen = true; }
+        else { clearTimeout(timer); timer = 0; }
+      }, { threshold: 0.2 }).observe(el);
+    } else show(words[0]);
+  })();
+
+  /* ---------- counters ---------- */
+  (function () {
+    var els = $$('[data-count]'); if (!els.length) return;
+    function run(el) {
+      var to = +el.dataset.count, dec = +(el.dataset.dec || 0), t0 = 0, dur = reduced ? 0 : 1400;
+      function f(now) {
+        if (!t0) t0 = now; var k = dur ? Math.min(1, (now - t0) / dur) : 1; k = 1 - Math.pow(1 - k, 3);
+        el.textContent = (to * k).toFixed(dec).replace('.', ',');
+        if (k < 1) requestAnimationFrame(f);
+      }
+      requestAnimationFrame(f);
+    }
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } }); }, { threshold: 0.6 });
+    els.forEach(function (el) { el.textContent = dec0(el); io.observe(el); });
+    function dec0(el) { return (0).toFixed(+(el.dataset.dec || 0)).replace('.', ','); }
+  })();
+
+  /* ---------- velocity marquee ---------- */
+  (function () {
+    var rows = $$('.velo-row'); if (!rows.length || reduced) return;
+    rows.forEach(function (r) { var sp = r.firstElementChild; for (var i = 0; i < 3; i++) r.appendChild(sp.cloneNode(true)); r._x = 0; });
+    var lastY = scrollY, boost = 0, on = false, raf = 0;
+    function f() {
+      raf = requestAnimationFrame(f);
+      var dy = scrollY - lastY; lastY = scrollY;
+      boost += (Math.min(40, Math.abs(dy)) - boost) * 0.1;
+      rows.forEach(function (r) {
+        var w = r.firstElementChild.offsetWidth || 1;
+        r._x -= (0.6 + boost * 0.35) * (+r.dataset.dir) * (dy < 0 ? -1 : 1);
+        if (r._x <= -w) r._x += w; if (r._x > 0) r._x -= w;
+        r.style.transform = 'translate3d(' + r._x.toFixed(1) + 'px,0,0)';
+      });
+    }
+    new IntersectionObserver(function (en) {
+      if (en[0].isIntersecting && !on) { on = true; lastY = scrollY; f(); }
+      else if (!en[0].isIntersecting && on) { on = false; cancelAnimationFrame(raf); }
+    }).observe($('.velo'));
+  })();
+
+  /* ---------- steps timeline fill ---------- */
+  (function () {
+    var st = $('#steps'); if (!st) return;
+    var busy = false;
+    function f() {
+      busy = false;
+      var r = st.getBoundingClientRect(), vh = innerHeight;
+      var k = Math.min(1, Math.max(0, (vh * 0.75 - r.top) / (r.height || 1)));
+      st.style.setProperty('--tp', reduced ? 1 : k.toFixed(3));
+    }
+    addEventListener('scroll', function () { if (!busy) { busy = true; requestAnimationFrame(f); } }, { passive: true });
+    f();
+  })();
+
+  /* ---------- magnetic CTA ---------- */
+  if (finePointer && !reduced) $$('.magnet').forEach(function (b) {
+    b.addEventListener('pointermove', function (e) {
+      var r = b.getBoundingClientRect();
+      b.style.transform = 'translate(' + ((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1) + 'px,' + ((e.clientY - r.top - r.height / 2) * 0.28).toFixed(1) + 'px)';
+    });
+    b.addEventListener('pointerleave', function () { b.style.transform = ''; });
+  });
+
   /* ---------- reveal ---------- */
   function observeReveal(els) {
     if (!('IntersectionObserver' in window) || reduced) { els.forEach(function (el) { el.classList.add('in'); }); return; }
@@ -225,17 +315,42 @@
   function loadModule(src) { var s = document.createElement('script'); s.type = 'module'; s.src = src; document.body.appendChild(s); }
 
   /* ---------- tariff hint ---------- */
+  var LOADER_RATE = 150; // грн за поверх, працюють двоє вантажників
+  var sw = $('#c-tr-sw'), trIn = $('#c-tr'), trTxt = $('#c-tr-txt'), floorIn = $('#c-floor'), liftIn = $('#c-lift');
+  function syncSwitch() {
+    trIn.value = sw.checked ? 'З вантажниками' : 'Без вантажників';
+    trTxt.textContent = sw.checked ? 'З вантажниками (двоє)' : 'Без вантажників';
+    updateTariff();
+  }
+  sw.addEventListener('change', syncSwitch);
+  $$('.st-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var v = Math.max(0, Math.min(50, (parseInt(floorIn.value, 10) || 0) + (+b.dataset.step)));
+      floorIn.value = v || ''; updateTariff();
+      if (v && !sw.checked) { sw.checked = true; syncSwitch(); }
+    });
+  });
+  floorIn.addEventListener('input', updateTariff); liftIn.addEventListener('change', updateTariff);
+  function loadersHtml() {
+    if (!sw.checked) return '';
+    var n = parseInt(floorIn.value, 10) || 0, lift = liftIn.value;
+    var head = 'Вантажники: ' + LOADER_RATE + ' грн за поверх, працюють двоє';
+    if (n < 1) return '<span class="ld">' + head + '<small>Вкажіть поверх, і ми порахуємо орієнтовну суму.</small></span>';
+    var note = /Є ліфт|вантажний/.test(lift) ? 'Є ліфт: суму уточнимо телефоном.' : 'Підсумок підтвердимо телефоном.';
+    return '<span class="ld">Вантажники, ' + n + ' пов. × ' + LOADER_RATE + ' грн<b>' + fmt(n * LOADER_RATE) + '</b><small>Працюють двоє вантажників. ' + note + '</small></span>';
+  }
   function updateTariff() {
     var box = $('#tariff'), from = $('#c-from').value, to = $('#c-to').value;
     var fromHome = /ч[оеё]рномор/i.test(from) || norm(from) === '';
-    var p = findPlace(to);
+    var p = findPlace(to), html = '';
     if (/інша область|україн/i.test(to)) {
-      box.innerHTML = 'Доставка по всій Україні<b class="sm">Вартість розраховується індивідуально</b><small>Вкажіть місто в коментарі, і ми назвемо ціну після уточнення маршруту.</small>';
-      box.hidden = false;
+      html = 'Доставка по всій Україні<b class="sm">Вартість розраховується індивідуально</b><small>Вкажіть місто в коментарі, і ми назвемо ціну після уточнення маршруту.</small>';
     } else if (fromHome && p) {
-      box.innerHTML = 'Доставка з Чорноморська: ' + esc(p.name) + '<b>' + fmt(p.price) + '</b><small>Ціна за машину за прайсом. Робота вантажників оплачується окремо, підсумок підтвердимо телефоном.</small>';
-      box.hidden = false;
-    } else box.hidden = true;
+      html = 'Доставка з Чорноморська: ' + esc(p.name) + '<b>' + fmt(p.price) + '</b><small>Ціна за машину за прайсом.</small>';
+    }
+    var ld = loadersHtml();
+    if (ld) html = html ? html + ld : ld.replace('<span class="ld">', '<span>');
+    box.innerHTML = html; box.hidden = !html;
   }
   $('#c-to').addEventListener('input', updateTariff);
   $('#c-from').addEventListener('input', updateTariff);
@@ -290,14 +405,15 @@
       var fd = new FormData(form), body = { kind: form.dataset.kind, t: Date.now() - openedAt };
       fd.forEach(function (v, k) { body[k] = String(v).trim(); });
       body.phone = cleanPhone(body.phone);
-      var label = btn.textContent; btn.disabled = true; btn.textContent = 'Надсилаємо…';
+      var label = btn.textContent; btn.disabled = true;
+      btn.innerHTML = '<span class="truck" aria-hidden="true"><svg viewBox="0 0 34 18"><path d="M1 2h20v11H1zM22 6h6l5 5v2H22z"/><circle cx="7" cy="15" r="2.6"/><circle cx="27" cy="15" r="2.6"/></svg></span>Надсилаємо';
       fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (res) {
           if (res.ok) {
             msg.className = 'form-msg ok';
             msg.textContent = 'Заявку надіслано. Ми передзвонимо найближчим часом.';
-            form.reset(); if (form.id === 'calc-form') { $('#c-from').value = 'м. Чорноморськ'; updateTariff(); }
+            form.reset(); if (form.id === 'calc-form') { $('#c-from').value = 'м. Чорноморськ'; sw.checked = false; syncSwitch(); }
           } else fail(msg, res.j && res.j.error);
         })
         .catch(function () { fail(msg); })
