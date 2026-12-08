@@ -111,16 +111,16 @@ async function boot() {
     const paint = (id, prop, val) => { try { map.setPaintProperty(id, prop, val); } catch (e) { /* skip */ } };
     map.getStyle().layers.forEach((l) => {
       const id = l.id;
-      if (l.type === 'background') paint(id, 'background-color', '#0b0e12');
-      else if (l.type === 'fill' && /water/.test(id)) paint(id, 'fill-color', '#0b2230');
-      else if (l.type === 'fill' && /park|wood|grass|forest|landcover|green/.test(id)) paint(id, 'fill-color', '#0f2119');
-      else if (l.type === 'fill' && /building/.test(id)) paint(id, 'fill-color', '#191e24');
-      else if (l.type === 'fill' && /landuse|residential/.test(id)) paint(id, 'fill-color', '#12161b');
-      else if (l.type === 'line' && /motorway|trunk|primary/.test(id)) paint(id, 'line-color', '#3a4652');
-      else if (l.type === 'line' && /road|highway|street|secondary|tertiary|minor/.test(id)) paint(id, 'line-color', '#262e37');
+      if (l.type === 'background') paint(id, 'background-color', '#0c0c0d');
+      else if (l.type === 'fill' && /water/.test(id)) paint(id, 'fill-color', '#0b1c24');
+      else if (l.type === 'fill' && /park|wood|grass|forest|landcover|green/.test(id)) paint(id, 'fill-color', '#0e1d17');
+      else if (l.type === 'fill' && /building/.test(id)) paint(id, 'fill-color', '#1a1a1c');
+      else if (l.type === 'fill' && /landuse|residential/.test(id)) paint(id, 'fill-color', '#121213');
+      else if (l.type === 'line' && /motorway|trunk|primary/.test(id)) paint(id, 'line-color', '#3d3d41');
+      else if (l.type === 'line' && /road|highway|street|secondary|tertiary|minor/.test(id)) paint(id, 'line-color', '#2a2a2d');
       else if (l.type === 'line' && /water|river/.test(id)) paint(id, 'line-color', '#123247');
       else if (l.type === 'line' && /boundary|admin/.test(id)) paint(id, 'line-color', '#4a5a66');
-      if (l.type === 'symbol') { paint(id, 'text-color', /place|city|town|village/.test(id) ? '#e8edf2' : '#9aa6b2'); paint(id, 'text-halo-color', '#0b0e12'); }
+      if (l.type === 'symbol') { paint(id, 'text-color', /place|city|town|village/.test(id) ? '#e8edf2' : '#9aa6b2'); paint(id, 'text-halo-color', '#0c0c0d'); }
     });
     // Ukrainian labels where the tiles have them
     map.getStyle().layers.forEach((l) => {
@@ -129,11 +129,11 @@ async function boot() {
       }
     });
     map.addSource('routes', { type: 'geojson', data: routes, lineMetrics: true });
-    map.addLayer({ id: 'routes-glow', type: 'line', source: 'routes', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#3ce284', 'line-width': 6, 'line-blur': 6, 'line-opacity': 0.1 } });
-    map.addLayer({ id: 'routes', type: 'line', source: 'routes', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#8fe9b6', 'line-width': 1.1, 'line-opacity': 0.4, 'line-dasharray': [2, 2] } });
-    map.addLayer({ id: 'route-on-glow', type: 'line', source: 'routes', filter: ['==', ['get', 'name'], ''], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#3ce284', 'line-width': 12, 'line-blur': 8, 'line-opacity': 0.4 } });
+    map.addLayer({ id: 'routes-glow', type: 'line', source: 'routes', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#46d19a', 'line-width': 6, 'line-blur': 6, 'line-opacity': 0.1 } });
+    map.addLayer({ id: 'routes', type: 'line', source: 'routes', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#9be3c4', 'line-width': 1.1, 'line-opacity': 0.4, 'line-dasharray': [2, 2] } });
+    map.addLayer({ id: 'route-on-glow', type: 'line', source: 'routes', filter: ['==', ['get', 'name'], ''], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#46d19a', 'line-width': 12, 'line-blur': 8, 'line-opacity': 0.4 } });
     map.addLayer({ id: 'route-on', type: 'line', source: 'routes', filter: ['==', ['get', 'name'], ''], layout: { 'line-cap': 'round' },
-      paint: { 'line-width': 3.5, 'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, '#ffffff', 1, '#3ce284'] } });
+      paint: { 'line-width': 3.5, 'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, '#ffffff', 1, '#46d19a'] } });
     const p = VCD.pending && VCD.pending();
     if (p) select(p);
   });

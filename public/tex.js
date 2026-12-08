@@ -142,8 +142,8 @@ export function drum() {
 export function display(text) {
   return once('disp' + text, () => toTex(canvas(128, 48, (x, w, h) => {
     x.fillStyle = '#07090a'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#3ce284'; x.font = '700 30px Geologica, system-ui, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.shadowColor = '#3ce284'; x.shadowBlur = 8; x.fillText(text, w / 2, h / 2 + 2);
+    x.fillStyle = '#46d19a'; x.font = '700 30px Geologica, system-ui, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.shadowColor = '#46d19a'; x.shadowBlur = 8; x.fillText(text, w / 2, h / 2 + 2);
   })));
 }
 

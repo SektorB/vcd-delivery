@@ -75,7 +75,7 @@ function init() {
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
   const key = new THREE.DirectionalLight(0xfff3e2, 2.4); key.position.set(3, 6, 4); scene.add(key);
   const rim = new THREE.PointLight(0x9fd8ff, 22, 12, 2); rim.position.set(-3.2, 2.6, -2.4); scene.add(rim);
-  const fill = new THREE.PointLight(0x52e08f, 5, 9, 2); fill.position.set(3.5, 0.6, 2.5); scene.add(fill);
+  const fill = new THREE.PointLight(0x5ad4a2, 5, 9, 2); fill.position.set(3.5, 0.6, 2.5); scene.add(fill);
   scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x2a2118, 0.55));
 
   const SEG = mobile ? 3 : 5;
@@ -87,11 +87,11 @@ function init() {
   const velvet = (color) => phys({ color, roughness: 0.82, bumpMap: fb, bumpScale: 0.6, sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.35) });
   const brushed = T.brushed();
   const M = {
-    sofa: velvet(0x245a66),
-    sofa2: velvet(0x2b6a78),
-    pillowA: velvet(0xd9a441),
+    sofa: velvet(0x1c4550),
+    sofa2: velvet(0x22515d),
+    pillowA: velvet(0xc79a4b),
     pillowB: velvet(0xe8e1d2),
-    piping: std({ color: 0x173c45, roughness: 0.7 }),
+    piping: std({ color: 0x122f37, roughness: 0.7 }),
     wood: std({ map: T.wood(), roughness: 0.55 }),
     card: std({ map: T.kraft(true), roughness: 0.9, bumpMap: fb, bumpScale: 0.15 }),
     cardPlain: std({ map: T.kraft(false), roughness: 0.9 }),
@@ -209,11 +209,11 @@ function init() {
   /* stage */
   const podium = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.7, 0.14, 96), std({ color: 0x1b1f24, roughness: 0.28, metalness: 0.7 }));
   podium.position.y = -0.07; scene.add(podium);
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0x3ce284, transparent: true, opacity: 0.8 });
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x46d19a, transparent: true, opacity: 0.8 });
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.64, 0.012, 8, 192), ringMat);
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.005; scene.add(ring);
   const radialTex = T.radial;
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5), new THREE.MeshBasicMaterial({ map: radialTex([[0, 'rgba(60,226,132,.22)'], [0.35, 'rgba(60,226,132,.06)'], [1, 'rgba(60,226,132,0)']]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5), new THREE.MeshBasicMaterial({ map: radialTex([[0, 'rgba(70,209,154,.22)'], [0.35, 'rgba(70,209,154,.06)'], [1, 'rgba(70,209,154,0)']]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = -0.14; scene.add(glow);
   const shadowTex = radialTex([[0, 'rgba(0,0,0,.8)'], [0.6, 'rgba(0,0,0,.3)'], [1, 'rgba(0,0,0,0)']]);
 

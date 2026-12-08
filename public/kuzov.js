@@ -72,7 +72,7 @@ function init() {
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
   const key = new THREE.DirectionalLight(0xfff1de, 2.3); key.position.set(4, 7, 5); scene.add(key);
   const back = new THREE.PointLight(0x9fd8ff, 22, 16, 2); back.position.set(-3, 3.5, -3); scene.add(back);
-  const fillG = new THREE.PointLight(0x52e08f, 6, 10, 2); fillG.position.set(3, 0.8, 3); scene.add(fillG);
+  const fillG = new THREE.PointLight(0x5ad4a2, 6, 10, 2); fillG.position.set(3, 0.8, 3); scene.add(fillG);
   scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x2a2118, 0.5));
 
   const L = 4.2, H = 1.9, W = 1.8; // ширина лише для пропорцій, на сайті не вказується
@@ -90,7 +90,7 @@ function init() {
     card: std({ map: T.kraft(true), roughness: 0.9 }),
     card2: std({ map: T.kraft(false), roughness: 0.9 }),
     tape: std({ color: 0x8a5a2b, roughness: 0.35 }),
-    strap: std({ color: 0x27b866, roughness: 0.6 }),
+    strap: std({ color: 0x2aa874, roughness: 0.6 }),
     buckle: std({ color: 0xffffff, roughness: 0.15, metalness: 1 }),
     pallet: std({ map: T.wood(), roughness: 0.7 }),
     paint: lowEnd ? std({ color: 0xf1f3f5, roughness: 0.25, metalness: 0.1 }) : new THREE.MeshPhysicalMaterial({ color: 0xf1f3f5, roughness: 0.25, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.12 }),
@@ -111,7 +111,7 @@ function init() {
   }
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ map: radialTex([[0, 'rgba(255,255,255,.13)'], [0.4, 'rgba(255,255,255,.035)'], [1, 'rgba(255,255,255,0)']]), transparent: true, depthWrite: false }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = -0.002; root.add(glow);
-  const grid = new THREE.GridHelper(16, 32, 0x2a2e33, 0x1a1d21); grid.position.y = -0.004;
+  const grid = new THREE.GridHelper(16, 32, 0x2c2c2e, 0x1c1c1e); grid.position.y = -0.004;
   grid.material.transparent = true; grid.material.opacity = 0.55; root.add(grid);
 
   // кузов
@@ -165,7 +165,7 @@ function init() {
     const draw = () => {
       x.clearRect(0, 0, 512, 160);
       x.font = '600 104px Geologica, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillStyle = '#3ce284'; x.fillText(text, 256, 84);
+      x.fillStyle = '#46d19a'; x.fillText(text, 256, 84);
     };
     draw();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
@@ -177,7 +177,7 @@ function init() {
     const g = new THREE.Group();
     const pts = [a, b, a.clone().add(tick), a.clone().sub(tick), b.clone().add(tick), b.clone().sub(tick)];
     const geo = new THREE.BufferGeometry().setFromPoints([pts[0], pts[1], pts[2], pts[3], pts[4], pts[5]]);
-    const m = new THREE.LineBasicMaterial({ color: 0x3ce284, transparent: true, opacity: 0 });
+    const m = new THREE.LineBasicMaterial({ color: 0x46d19a, transparent: true, opacity: 0 });
     g.add(new THREE.LineSegments(geo, m)); g.userData.mat = m; return g;
   }
   const lenDim = dimLine(new THREE.Vector3(-L / 2, 0, W / 2 + 0.45), new THREE.Vector3(L / 2, 0, W / 2 + 0.45), new THREE.Vector3(0, 0, 0.12));
