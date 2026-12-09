@@ -430,6 +430,7 @@
           if (res.ok) {
             msg.className = 'form-msg ok';
             msg.textContent = 'Заявку надіслано. Ми передзвонимо найближчим часом.';
+            if (window.mzTrack) window.mzTrack('lead', form.id === 'calc-form' ? 'Заявка: расчёт стоимости' : 'Заявка: перезвоните мне');
             form.reset(); if (form.id === 'calc-form') { $('#c-from').value = 'м. Чорноморськ'; sw.checked = false; syncSwitch(); }
           } else fail(msg, res.j && res.j.error);
         })
